@@ -1,56 +1,63 @@
-import { Title, Tooltip, AppShell, Burger, Group } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
-import ConnectForm from './components/ConnectForm';
-import ReadsView from './components/ReadsView';
-import { EventsOn } from '../wailsjs/runtime'
-import { useEffect, useState } from 'react';
-import { IconCircle, IconCircleFilled } from '@tabler/icons-react';
+import { useEffect } from "react";
+import {
+  AppShell,
+  Burger,
+  Divider,
+  Group,
+  ScrollArea,
+  Stack,
+  Title,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import ConnectForm from "./components/ConnectForm";
+import { HeaderStatus } from "./components/HeaderStatus";
+import { MapPicker } from "./components/MapPicker";
+import { StartScreen } from "./components/StartScreen";
+import { Workspace } from "./components/Workspace";
+import { WriteUnlock } from "./components/WriteUnlock";
+import { subscribeToBackend, useAppStore } from "./store/appStore";
 
 export default function App() {
-    const [opened, { toggle }] = useDisclosure();
-    const [isConnected, setIsConnected] = useState<boolean>(false)
-    useEffect(() => EventsOn("setConnected", (isCon: boolean) => setIsConnected(isCon)), [])
+  const [collapsed, { toggle }] = useDisclosure();
+  const connected = useAppStore((s) => s.connected);
 
-    return (
-        <AppShell
-            header={{ height: 40 }}
-            navbar={{
-                width: 300,
-                breakpoint: "sm",
-                collapsed: { mobile: !opened, desktop: opened },
+  useEffect(() => subscribeToBackend(), []);
 
-            }}
-            padding="md"
-        >
-            <AppShell.Header >
-                <Group justify='space-between'>
+  return (
+    <AppShell
+      header={{ height: 48 }}
+      navbar={{
+        width: 280,
+        breakpoint: "sm",
+        collapsed: { mobile: collapsed, desktop: collapsed },
+      }}
+      padding="md"
+    >
+      <AppShell.Header px="md">
+        <Group h="100%" justify="space-between" wrap="nowrap">
+          <Group wrap="nowrap">
+            <Burger onClick={toggle} size="sm" aria-label="Toggle side panel" />
+            <Title order={3}>Modbus Explorer</Title>
+          </Group>
+          <HeaderStatus />
+        </Group>
+      </AppShell.Header>
 
-                    <Burger
-                        onClick={toggle}
-                        size="sm"
-                    />
-                    <Title order={3}>Modbus Explorer</Title>
-                    <div>
-                        {isConnected ?
-                            <Tooltip label="Connected">
-                                <IconCircleFilled color='green' size={"35px"} />
-                            </Tooltip>
-                            :
-                            <Tooltip label="Disconnected">
-                                <IconCircle size={"35px"} />
-                            </Tooltip>
-                        }
-                    </div>
-                </Group>
-            </AppShell.Header>
+      <AppShell.Navbar p="md">
+        <ScrollArea>
+          <Stack>
+            <ConnectForm />
+            <Divider />
+            <MapPicker />
+            <Divider />
+            <WriteUnlock />
+          </Stack>
+        </ScrollArea>
+      </AppShell.Navbar>
 
-            <AppShell.Navbar p="md">
-                <ConnectForm connected={isConnected} />
-            </AppShell.Navbar>
-
-            <AppShell.Main>
-                <ReadsView />
-            </AppShell.Main>
-        </AppShell>
-    );
+      <AppShell.Main>
+        {connected ? <Workspace /> : <StartScreen />}
+      </AppShell.Main>
+    </AppShell>
+  );
 }

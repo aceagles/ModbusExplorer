@@ -18,6 +18,8 @@ var errReadOnly = errors.New("read-only: enable writes for this session first")
 
 // App is the backend bound to the frontend.
 type App struct {
+	ctx context.Context // set at startup; nil when driven without Wails
+
 	// emit sends an event to the frontend. It is a no-op until startup, so
 	// App can be driven without Wails in tests.
 	emit func(event string, data ...interface{})
@@ -50,6 +52,7 @@ func NewApp() *App {
 
 // startup is called when the app starts.
 func (a *App) startup(ctx context.Context) {
+	a.ctx = ctx
 	a.emit = func(event string, data ...interface{}) { runtime.EventsEmit(ctx, event, data...) }
 }
 

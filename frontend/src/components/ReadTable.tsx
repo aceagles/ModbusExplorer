@@ -1,14 +1,10 @@
 import {
   Menu,
-  Box,
   Text,
   Stack,
-  Container,
   Group,
   NumberInput,
   Select,
-  Table,
-  ActionIcon,
   Button,
 } from "@mantine/core";
 import { IconCaretDownFilled, IconRefresh } from "@tabler/icons-react";
@@ -32,7 +28,7 @@ export function ReadTable() {
   // rawData array of modbusData
   const [rawData, setRawData] = useState<modbusData[]>([]);
   const [typeArray, setTypeArray] = useState<dataTypes[]>(
-    Array(rawData.length).fill(dataTypes.U16)
+    Array(rawData.length).fill(dataTypes.U16),
   );
   const [error, setError] = useState<string>("");
 
@@ -50,71 +46,73 @@ export function ReadTable() {
 
   // Copy of raw data as getting the typed data consumes the array.
   const rawDataCopy = [...rawData];
-  const typedData: ({ address: number; value: any } | undefined)[] =
-    typeArray.map((type, i) => {
-      // Iterate through the array of data types and convert respectively.
-      // Consumes the array since there will be a different number of output elements depending
-      // on the data types selected
-      if (rawDataCopy.length == 0) return { address: 0, value: 0 };
-      switch (type) {
-        case dataTypes.BIN: {
-          const val = rawDataCopy.shift();
-          // Convert to binary showing leading zeros
-          const stringVal = val!.Value.toString(2).padStart(16, "0");
-          const strings = stringVal.match(/.{1,4}/g);
-          return { address: val!.Address, value: strings?.join(" ") };
-        }
-        case dataTypes.U16: {
-          const val = rawDataCopy.shift();
-          return { address: val!.Address, value: val!.Value };
-        }
-        case dataTypes.U32: {
-          const val1 = rawDataCopy.shift();
-          const val2 = rawDataCopy.shift();
-          return {
-            address: val1!.Address,
-            value: ((val1!.Value << 16) >>> 0) + (val2!.Value >>> 0),
-          };
-        }
-        case dataTypes.I16: {
-          const val = rawDataCopy.shift();
-          const value = val!.Value;
-          // Convert U16 to I16 using 2's complement
-          const signedValue = value > 0x7fff ? value - 0x10000 : value;
-          return { address: val!.Address, value: signedValue };
-        }
-        case dataTypes.I32: {
-          const val1 = rawDataCopy.shift();
-          const val2 = rawDataCopy.shift();
-          const combinedValue = (val1!.Value << 16) + val2!.Value;
-          const signedValue =
-            combinedValue > 0x7fffffff
-              ? combinedValue - 0x100000000
-              : combinedValue;
-          return { address: val1!.Address, value: signedValue };
-        }
-        case dataTypes.F32: {
-          const val1 = rawDataCopy.shift();
-          const val2 = rawDataCopy.shift();
-          const u32 = new Uint32Array([
-            ((val1!.Value << 16) >>> 0) + (val2!.Value >>> 0),
-          ]);
-          let val = new Float32Array(u32.buffer)[0];
-          let displayVal = "";
-          if (val < 1 && val > -1) {
-            displayVal = val.toPrecision(4);
-          } else if (val % 1 < 0.001) {
-            displayVal = val.toFixed(0);
-          } else {
-            displayVal = val.toFixed(3);
-          }
-          return {
-            address: val1!.Address,
-            value: displayVal,
-          };
-        }
+  const typedData: (
+    | { address: number; value: string | number | undefined }
+    | undefined
+  )[] = typeArray.map((type) => {
+    // Iterate through the array of data types and convert respectively.
+    // Consumes the array since there will be a different number of output elements depending
+    // on the data types selected
+    if (rawDataCopy.length == 0) return { address: 0, value: 0 };
+    switch (type) {
+      case dataTypes.BIN: {
+        const val = rawDataCopy.shift();
+        // Convert to binary showing leading zeros
+        const stringVal = val!.Value.toString(2).padStart(16, "0");
+        const strings = stringVal.match(/.{1,4}/g);
+        return { address: val!.Address, value: strings?.join(" ") };
       }
-    });
+      case dataTypes.U16: {
+        const val = rawDataCopy.shift();
+        return { address: val!.Address, value: val!.Value };
+      }
+      case dataTypes.U32: {
+        const val1 = rawDataCopy.shift();
+        const val2 = rawDataCopy.shift();
+        return {
+          address: val1!.Address,
+          value: ((val1!.Value << 16) >>> 0) + (val2!.Value >>> 0),
+        };
+      }
+      case dataTypes.I16: {
+        const val = rawDataCopy.shift();
+        const value = val!.Value;
+        // Convert U16 to I16 using 2's complement
+        const signedValue = value > 0x7fff ? value - 0x10000 : value;
+        return { address: val!.Address, value: signedValue };
+      }
+      case dataTypes.I32: {
+        const val1 = rawDataCopy.shift();
+        const val2 = rawDataCopy.shift();
+        const combinedValue = (val1!.Value << 16) + val2!.Value;
+        const signedValue =
+          combinedValue > 0x7fffffff
+            ? combinedValue - 0x100000000
+            : combinedValue;
+        return { address: val1!.Address, value: signedValue };
+      }
+      case dataTypes.F32: {
+        const val1 = rawDataCopy.shift();
+        const val2 = rawDataCopy.shift();
+        const u32 = new Uint32Array([
+          ((val1!.Value << 16) >>> 0) + (val2!.Value >>> 0),
+        ]);
+        const val = new Float32Array(u32.buffer)[0];
+        let displayVal = "";
+        if (val < 1 && val > -1) {
+          displayVal = val.toPrecision(4);
+        } else if (val % 1 < 0.001) {
+          displayVal = val.toFixed(0);
+        } else {
+          displayVal = val.toFixed(3);
+        }
+        return {
+          address: val1!.Address,
+          value: displayVal,
+        };
+      }
+    }
+  });
 
   // Sets an index to an array type. Needs to also handle removing or re-adding the following element
   // depending on the number of registers the type requires
@@ -128,7 +126,7 @@ export function ReadTable() {
       case dataTypes.I16:
       case dataTypes.U16:
         setTypeArray((prev) => {
-          let previousType = prev[i];
+          const previousType = prev[i];
           prev[i] = type;
           if (
             previousType === dataTypes.U32 ||
@@ -148,7 +146,7 @@ export function ReadTable() {
           return;
         }
         setTypeArray((prev) => {
-          let previousType = prev[i];
+          const previousType = prev[i];
           prev[i] = type;
           // if previous type was 16 bit
           if (
@@ -198,7 +196,7 @@ export function ReadTable() {
       });
   }
 
-  let content = error ? (
+  const content = error ? (
     <Text>{error}</Text>
   ) : (
     <ResultDisplay

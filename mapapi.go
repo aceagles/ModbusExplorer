@@ -13,6 +13,7 @@ import (
 	"ModbusExplorer/internal/modbusmap"
 
 	"github.com/simonvetter/modbus"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // loadedMap is the Map in use for this session.
@@ -62,12 +63,22 @@ func entryInfo(e modbusmap.Entry) EntryInfo {
 
 // EntryValue is one Entry's latest reading.
 type EntryValue struct {
-	Name    string
-	Value   string // engineering value with unit, enum label or set bit names
-	Raw     []uint16
-	Address int
-	Kind    string
-	Error   string
+	Name        string
+	Value       string // engineering value with unit, enum label or set bit names
+	Raw         []uint16
+	Address     int
+	Kind        string
+	Unit        string
+	Access      string
+	Writable    bool
+	Description string
+	Error       string
+}
+
+// valueFor starts an EntryValue with e's identity and metadata.
+func valueFor(e modbusmap.Entry) EntryValue {
+	i := entryInfo(e)
+	return EntryValue{Name: e.Name, Address: i.Address, Kind: i.Kind, Unit: i.Unit, Access: i.Access, Writable: i.Writable, Description: i.Description}
 }
 
 // LoadMap validates the Map at path, copies it into the Maps folder and
@@ -92,6 +103,26 @@ func (a *App) LoadMap(path string) (MapInfo, error) {
 	}
 	a.rememberDevice()
 	return info, nil
+}
+
+// OpenMapDialog asks the user for a Map file and loads it. It returns nil
+// when the user cancels.
+func (a *App) OpenMapDialog() (*MapInfo, error) {
+	if a.ctx == nil {
+		return nil, errors.New("no window to open a dialog in")
+	}
+	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:   "Open Map",
+		Filters: []runtime.FileFilter{{DisplayName: "Maps (*.yaml, *.yml)", Pattern: "*.yaml;*.yml"}},
+	})
+	if err != nil || path == "" {
+		return nil, err
+	}
+	info, err := a.LoadMap(path)
+	if err != nil {
+		return nil, err
+	}
+	return &info, nil
 }
 
 // MapFiles lists the Maps in the Maps folder.
@@ -262,13 +293,15 @@ func (a *App) ReadEntries(names []string) ([]EntryValue, error) {
 		case !ok:
 			got[n] = EntryValue{Name: n, Error: "not in the loaded Map"}
 		case e.Access == modbusmap.AccessW:
-			got[n] = EntryValue{Name: n, Address: int(e.Address), Kind: string(e.Kind), Error: "write-only"}
+			v := valueFor(e)
+			v.Error = "write-only"
+			got[n] = v
 		default:
 			list = append(list, e)
 		}
 	}
 	record := func(e modbusmap.Entry, start uint16, words []uint16, err error) {
-		v := EntryValue{Name: e.Name, Address: int(e.Address), Kind: string(e.Kind)}
+		v := valueFor(e)
 		if err != nil {
 			v.Error = err.Error()
 		} else {
