@@ -86,6 +86,10 @@ export function SetWritesEnabled(arg1) {
   return window['go']['main']['App']['SetWritesEnabled'](arg1);
 }
 
+export function TakeLaunchDevice() {
+  return window['go']['main']['App']['TakeLaunchDevice']();
+}
+
 export function UseMap(arg1) {
   return window['go']['main']['App']['UseMap'](arg1);
 }

@@ -5,11 +5,38 @@ import {
   DeleteDevice,
   ListDevices,
   SaveDevice,
+  TakeLaunchDevice,
 } from "../../wailsjs/go/main/App";
 import { main } from "../../wailsjs/go/models";
 import { useAppStore } from "../store/appStore";
 import { errorText } from "../format";
 import { EventsOn } from "../../wailsjs/runtime/runtime";
+
+/**
+ * Connects to a Saved device, loads its Map and Views, and reports a
+ * warning or failure as a notification.
+ */
+async function connectSaved(name: string, refresh: () => Promise<void>) {
+  try {
+    const res = await ConnectDevice(name);
+    await refresh();
+    if (res.Warning) {
+      notifications.show({
+        color: "yellow",
+        title: name,
+        message: res.Warning,
+        autoClose: 15000,
+      });
+    }
+  } catch (err) {
+    notifications.show({
+      color: "red",
+      title: `Could not connect to ${name}`,
+      message: errorText(err),
+      autoClose: 20000,
+    });
+  }
+}
 
 /** Saved devices for the start screen, and connect / rename / delete. */
 export function useStartScreen() {
@@ -32,29 +59,18 @@ export function useStartScreen() {
     return EventsOn("devicesChanged", load);
   }, []);
 
+  // A device named with --connect at launch is connected once, as if its
+  // card's Connect had been pressed.
+  useEffect(() => {
+    TakeLaunchDevice()
+      .then((name) => (name ? connectSaved(name, refresh) : undefined))
+      .catch(() => undefined);
+  }, [refresh]);
+
   const handleConnect = async (name: string) => {
     setBusy(name);
-    try {
-      const res = await ConnectDevice(name);
-      await refresh();
-      if (res.Warning) {
-        notifications.show({
-          color: "yellow",
-          title: name,
-          message: res.Warning,
-          autoClose: 15000,
-        });
-      }
-    } catch (err) {
-      notifications.show({
-        color: "red",
-        title: `Could not connect to ${name}`,
-        message: errorText(err),
-        autoClose: 20000,
-      });
-    } finally {
-      setBusy("");
-    }
+    await connectSaved(name, refresh);
+    setBusy("");
   };
 
   const handleRename = async (newName: string) => {

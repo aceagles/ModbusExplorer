@@ -44,6 +44,8 @@ export function SetUnitId(arg1:number):Promise<void>;
 
 export function SetWritesEnabled(arg1:boolean):Promise<void>;
 
+export function TakeLaunchDevice():Promise<string>;
+
 export function UseMap(arg1:string):Promise<main.MapInfo>;
 
 export function Version():Promise<string>;

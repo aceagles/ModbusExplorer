@@ -39,6 +39,8 @@ type App struct {
 	split         map[string]bool // Entries read alone after an exception 2
 
 	filesMu sync.Mutex // serialises targets.yaml and device-state.json updates
+
+	launchDevice string // Saved device named by --connect; taken once
 }
 
 // NewApp creates a new App application struct.
@@ -54,6 +56,16 @@ func NewApp() *App {
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	a.emit = func(event string, data ...interface{}) { runtime.EventsEmit(ctx, event, data...) }
+}
+
+// TakeLaunchDevice returns the Saved device named with --connect at launch,
+// once. Later calls return "", so reloading the page does not reconnect.
+func (a *App) TakeLaunchDevice() string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	name := a.launchDevice
+	a.launchDevice = ""
+	return name
 }
 
 // Version is the build's version, for the header.
