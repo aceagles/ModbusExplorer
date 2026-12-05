@@ -42,7 +42,8 @@ type Target struct {
 	Name    string
 	Address string // host:port
 	Unit    uint8
-	MapPath string // absolute path of the resolved map file
+	MapPath string // absolute path of the resolved map file; empty when unresolved (LoadLenient only)
+	MapRef  string // the map value as written in the file; empty when absent (LoadLenient only)
 	Group   string // empty when unset
 	Line    int    // line of the target's entry in the file
 }
@@ -67,7 +68,27 @@ func Load(path, mapsDir string) (File, []modbusmap.Diagnostic, error) {
 	if err != nil {
 		return File{}, nil, err
 	}
-	l := &loader{path: path, dir: filepath.Dir(abs), mapsDir: mapsDir}
+	return loadData(path, abs, data, mapsDir, false)
+}
+
+// LoadLenient is Load for ModbusExplorer's Saved devices: map is optional,
+// and a map that does not resolve is a warning on that target (MapPath
+// empty, MapRef kept) rather than an error that hides every device. A file
+// in which every target has a resolvable map loads the same way in both.
+func LoadLenient(path, mapsDir string) (File, []modbusmap.Diagnostic, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return File{}, nil, err
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return File{}, nil, err
+	}
+	return loadData(path, abs, data, mapsDir, true)
+}
+
+func loadData(path, abs string, data []byte, mapsDir string, lenient bool) (File, []modbusmap.Diagnostic, error) {
+	l := &loader{path: path, dir: filepath.Dir(abs), mapsDir: mapsDir, lenient: lenient}
 	f := File{Path: path, Targets: l.parse(data)}
 	if l.errors == 0 {
 		return f, l.diags, nil
@@ -77,8 +98,13 @@ func Load(path, mapsDir string) (File, []modbusmap.Diagnostic, error) {
 
 type loader struct {
 	path, dir, mapsDir string
+	lenient            bool
 	diags              []modbusmap.Diagnostic
 	errors             int
+}
+
+func (l *loader) warn(line int, format string, args ...any) {
+	l.diags = append(l.diags, modbusmap.Diagnostic{File: l.path, Line: line, Level: modbusmap.LevelWarning, Message: fmt.Sprintf(format, args...)})
 }
 
 func (l *loader) fatal(line int, format string, args ...any) {
@@ -140,7 +166,11 @@ func (l *loader) parseTarget(item *yaml.Node) Target {
 		l.fatal(item.Line, "target must be a mapping")
 		return t
 	}
-	for _, key := range []string{"name", "address", "unit", "map"} {
+	required := []string{"name", "address", "unit", "map"}
+	if l.lenient {
+		required = required[:3]
+	}
+	for _, key := range required {
 		if field(item, key) == nil {
 			l.fatal(item.Line, "target is missing %s", key)
 		}
@@ -169,8 +199,13 @@ func (l *loader) parseTarget(item *yaml.Node) Target {
 		}
 	}
 	if n := field(item, "map"); n != nil {
+		t.MapRef = n.Value
 		if p, err := l.resolveMap(n.Value); err != nil {
-			l.fatal(n.Line, "%s", err)
+			if l.lenient {
+				l.warn(n.Line, "%s", err)
+			} else {
+				l.fatal(n.Line, "%s", err)
+			}
 		} else {
 			t.MapPath = p
 		}
