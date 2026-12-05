@@ -46,6 +46,8 @@ export function SetWritesEnabled(arg1:boolean):Promise<void>;
 
 export function UseMap(arg1:string):Promise<main.MapInfo>;
 
+export function Version():Promise<string>;
+
 export function Write(arg1:string,arg2:number,arg3:Array<number>):Promise<void>;
 
 export function WriteEntry(arg1:string,arg2:string):Promise<main.WritePreview>;

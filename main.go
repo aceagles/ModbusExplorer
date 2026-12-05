@@ -11,13 +11,16 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// version is stamped at build time: -ldflags "-X main.version=<git describe>".
+var version = "dev"
+
 func main() {
 	// Create an instance of the app structure
 	app := NewApp()
 
 	// Create application with options
 	err := wails.Run(&options.App{
-		Title:  "ModbusExplorer",
+		Title:  "ModbusExplorer " + version,
 		Width:  1248,
 		Height: 768,
 		AssetServer: &assetserver.Options{

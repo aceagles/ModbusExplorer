@@ -90,6 +90,10 @@ export function UseMap(arg1) {
   return window['go']['main']['App']['UseMap'](arg1);
 }
 
+export function Version() {
+  return window['go']['main']['App']['Version']();
+}
+
 export function Write(arg1, arg2, arg3) {
   return window['go']['main']['App']['Write'](arg1, arg2, arg3);
 }

@@ -56,6 +56,9 @@ func (a *App) startup(ctx context.Context) {
 	a.emit = func(event string, data ...interface{}) { runtime.EventsEmit(ctx, event, data...) }
 }
 
+// Version is the build's version, for the header.
+func (a *App) Version() string { return version }
+
 // Connect opens a Modbus TCP connection and remembers it as a Saved device.
 // Every connection starts Read-only.
 func (a *App) Connect(ip string, port int, unitID int) error {

@@ -9,6 +9,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { AppVersion } from "./components/AppVersion";
 import ConnectForm from "./components/ConnectForm";
 import { HeaderStatus } from "./components/HeaderStatus";
 import { MapPicker } from "./components/MapPicker";
@@ -38,6 +39,7 @@ export default function App() {
           <Group wrap="nowrap">
             <Burger onClick={toggle} size="sm" aria-label="Toggle side panel" />
             <Title order={3}>Modbus Explorer</Title>
+            <AppVersion />
           </Group>
           <HeaderStatus />
         </Group>
