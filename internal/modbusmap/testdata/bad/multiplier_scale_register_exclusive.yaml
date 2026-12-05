@@ -1,0 +1,4 @@
+schema: 1
+registers:
+  - {name: sf, address: 0, kind: hr, type: U16}
+  - {name: foo, address: 1, kind: hr, type: U32, multiplier: 2, scale_register: sf}

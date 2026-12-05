@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/address_out_of_range.yaml:3: error: address 70000 out of range 0..65535

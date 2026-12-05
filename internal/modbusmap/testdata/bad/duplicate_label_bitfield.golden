@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/duplicate_label_bitfield.yaml:3: error: duplicate label "A" in bitfield "bf"

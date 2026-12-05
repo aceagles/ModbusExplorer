@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/bitfield_top_level_parse_error.yaml:3: error: bitfield "bf": expected a mapping of value to label

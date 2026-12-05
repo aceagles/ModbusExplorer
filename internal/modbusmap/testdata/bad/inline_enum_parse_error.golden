@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/inline_enum_parse_error.yaml:3: error: enum: expected a mapping of value to label

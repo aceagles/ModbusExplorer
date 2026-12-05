@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/invalid_word_order_override.yaml:3: error: invalid word_order value "sideways"

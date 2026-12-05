@@ -1,0 +1,4 @@
+schema: 1
+defaults: {max_gap: 200}
+registers:
+  - {name: foo, address: 0, kind: hr, type: U16}

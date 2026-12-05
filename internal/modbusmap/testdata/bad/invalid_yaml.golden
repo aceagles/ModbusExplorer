@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/invalid_yaml.yaml:1: error: invalid YAML: yaml: line 1: did not find expected ',' or ']'

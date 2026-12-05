@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/unknown_bitfield_reference.yaml:3: error: unknown bitfield "missing"

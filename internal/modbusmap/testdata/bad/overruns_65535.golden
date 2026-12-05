@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/overruns_65535.yaml:3: error: entry "foo" overruns address range at 65536

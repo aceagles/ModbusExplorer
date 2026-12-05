@@ -1,0 +1,5 @@
+schema: 1
+bitfields:
+  bf: [0, 1]
+registers:
+  - {name: foo, address: 0, kind: hr, type: U16}

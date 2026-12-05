@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/kind_needs_type.yaml:3: error: kind "hr" needs a type

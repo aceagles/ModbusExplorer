@@ -1,0 +1,3 @@
+schema: 1
+registers:
+  - {name: foo, address: {bad: true}, kind: hr, type: U16}

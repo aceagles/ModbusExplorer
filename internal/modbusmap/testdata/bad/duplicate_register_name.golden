@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/duplicate_register_name.yaml:4: error: duplicate register name "foo" (first at line 3)

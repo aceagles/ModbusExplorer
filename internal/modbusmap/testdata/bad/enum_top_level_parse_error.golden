@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/enum_top_level_parse_error.yaml:3: error: enum "st": expected a mapping of value to label
