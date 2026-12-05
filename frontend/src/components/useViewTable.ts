@@ -38,7 +38,11 @@ export function useViewTable(view: View) {
   useEffect(() => {
     const ms = RATES[rate] ?? 0;
     if (!connected || ms === 0 || writing || entries.length === 0) return;
+    // The next read is scheduled only after this one returns. A fixed
+    // interval queues reads faster than a slow link or a timing-out device
+    // answers them, and the backlog never drains.
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = () =>
       fetchValues(entries)
         .then((v) => {
@@ -46,12 +50,14 @@ export function useViewTable(view: View) {
           setValues(v);
           setError("");
         })
-        .catch((err) => live && setError(errorText(err)));
+        .catch((err) => live && setError(errorText(err)))
+        .finally(() => {
+          if (live) timer = setTimeout(tick, ms);
+        });
     tick();
-    const timer = setInterval(tick, ms);
     return () => {
       live = false;
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [connected, rate, entries, writing]);
 

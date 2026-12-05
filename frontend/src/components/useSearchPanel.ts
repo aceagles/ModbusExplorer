@@ -20,7 +20,20 @@ export function useSearchPanel() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<main.EntryInfo[]>([]);
   const [error, setError] = useState("");
-  const [target, setTarget] = useState<string>("");
+  const lastCreatedViewId = useAppStore((s) => s.lastCreatedViewId);
+  // A pick remembers the newest View at the time it was made, so a View
+  // created afterwards (by "New view" or by adding to a new view) becomes
+  // the target without overriding a deliberate later pick.
+  const [pick, setPick] = useState<{
+    value: string;
+    newest: number | null;
+  }>({ value: "", newest: null });
+  const target =
+    lastCreatedViewId !== null && lastCreatedViewId !== pick.newest
+      ? String(lastCreatedViewId)
+      : pick.value;
+  const setTarget = (value: string) =>
+    setPick({ value, newest: lastCreatedViewId });
 
   useEffect(() => {
     if (!map) {
@@ -51,7 +64,7 @@ export function useSearchPanel() {
     if (target === NEW_VIEW) {
       const id = addView();
       addEntryToView(name, id);
-      setTarget(String(id));
+      setPick({ value: String(id), newest: id });
       return;
     }
     addEntryToView(name, targetId);

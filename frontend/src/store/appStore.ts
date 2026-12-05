@@ -33,6 +33,8 @@ interface AppState {
   map: main.MapInfo | null;
   views: View[];
   nextViewId: number;
+  /** The View most recently made with addView; search adds go there next. */
+  lastCreatedViewId: number | null;
   /** Re-read connection, Map and the device's Views from the backend. */
   refresh: () => Promise<void>;
   setViews: (views: main.ViewState[]) => void;
@@ -76,6 +78,7 @@ export const useAppStore = create<AppState>((set, get) => {
     map: null,
     views: [],
     nextViewId: 1,
+    lastCreatedViewId: null,
 
     refresh: async () => {
       const [ws, map] = await Promise.all([GetWriteState(), CurrentMap()]);
@@ -112,7 +115,7 @@ export const useAppStore = create<AppState>((set, get) => {
 
     addView: (title) => {
       const id = get().nextViewId;
-      set({ nextViewId: id + 1 });
+      set({ nextViewId: id + 1, lastCreatedViewId: id });
       changeViews([
         ...get().views,
         { id, title: title ?? `View ${id}`, entries: [], rate: "1s" },
