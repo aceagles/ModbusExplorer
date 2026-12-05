@@ -57,10 +57,27 @@ if [ -n "${FAKE_ROOT:-}" ]; then
   appdata=$FAKE_ROOT/AppData/Roaming
   [ -e "$FAKE_ROOT/running" ] && running=yes
 else
-  winpath() { powershell.exe -NoProfile -Command "[Environment]::GetFolderPath('$1')" | tr -d '\r'; }
-  desktop=$(wslpath -u "$(winpath Desktop)")
-  appdata=$(wslpath -u "$(winpath ApplicationData)")
-  if tasklist.exe /FI "IMAGENAME eq ModbusExplorer.exe" 2>/dev/null | grep -qi 'ModbusExplorer.exe'; then
+  # A non-interactive ssh session has no Windows folders on PATH, so call the
+  # tools by absolute path, from a Windows folder (not a UNC WSL path).
+  sys32=/mnt/c/Windows/System32
+  cd /mnt/c
+  winpath() {
+    "$sys32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -Command \
+      "[Environment]::GetFolderPath('$1')" </dev/null | tr -d '\r'
+  }
+  win_desktop=$(winpath Desktop)
+  win_appdata=$(winpath ApplicationData)
+  [ -n "$win_desktop" ] && [ -n "$win_appdata" ] || {
+    echo "could not ask Windows for the Desktop and AppData folders (is WSL interop on?)" >&2
+    exit 5
+  }
+  desktop=$(wslpath -u "$win_desktop")
+  appdata=$(wslpath -u "$win_appdata")
+  case "$desktop$appdata" in
+  /mnt/*/mnt/*) ;;
+  *) echo "refusing: Windows folders resolved outside /mnt ($desktop, $appdata)" >&2; exit 5 ;;
+  esac
+  if "$sys32/tasklist.exe" /FI "IMAGENAME eq ModbusExplorer.exe" </dev/null 2>/dev/null | grep -qi 'ModbusExplorer.exe'; then
     running=yes
   fi
 fi
