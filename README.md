@@ -26,7 +26,42 @@ Read disparate groups and write to registers by adding extra groups using the + 
 <img width="912" height="543" alt="image" src="https://github.com/user-attachments/assets/91c07f1a-7aa8-46ba-a3e8-44aa42a89e51" />
 
 
-## Intallation
+## Maps, saved devices and safe writes
+
+A **Map** is a register map in modbustui's YAML format (`schema: 1`). With a Map loaded,
+registers show by name with engineering values and units, and the search box finds an
+Entry by name, description, bit name or address (`33` or `0x0021`). **Add** puts it in a
+**View**, which polls it. Address groups still read exact address ranges, with or without
+a Map.
+
+Every device you connect to is remembered on the start screen as a **Saved device**,
+with its Map. Click it to reconnect with the Map loaded and your Views restored.
+
+Writes are off by default. Every connection starts **Read-only**. To write, switch on
+**Enable writes** in the side panel. A red banner stays up while writes are on. Every
+write then shows what it will send, including the raw words, and asks you to confirm.
+Writes turn off again when you disconnect. A register the Map marks read-only cannot be
+written, not even from an Address group.
+
+Your settings live in `%AppData%\ModbusExplorer\` on Windows and
+`~/.config/ModbusExplorer/` on Linux:
+
+- `maps/` holds the Maps. Opening a Map file copies it here.
+- `targets.yaml` holds the Saved devices, in modbustui's Targets format.
+- `device-state.json` holds each device's Views.
+
+## Development
+
+```bash
+go test ./...                          # backend and map core
+go run ./testServer -port 5020         # demo device for testdata/maps/demo-bms.yaml
+go run ./cmd/mapcheck MAP.yaml         # validate a Map offline
+cd frontend && npm run lint && npm run build
+wails build -platform windows/amd64 -ldflags "-X main.version=$(git describe --always)"
+scripts/deploy-atik.sh --help          # push a build to a Windows+WSL laptop over ssh
+```
+
+## Installation
 
 ### Windows
 
