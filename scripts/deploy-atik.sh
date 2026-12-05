@@ -9,7 +9,7 @@
 # printed instead). It refuses while ModbusExplorer.exe is running. It sends
 # no Modbus traffic.
 #
-# Large files go through `rsync --partial --append-verify` into a staging
+# Large files go through `rsync --partial --checksum` into a staging
 # folder first, so a slow or dropped link resumes instead of restarting.
 #
 # Usage:
@@ -144,7 +144,7 @@ stage='~/.cache/modbusexplorer-deploy'
 if [ "$dry" = 0 ]; then
   ssh "$host" "mkdir -p $stage"
   echo "staging the exe on $host (resumable)…"
-  rsync --partial --append-verify --info=progress2 -e ssh "$exe" "$host:.cache/modbusexplorer-deploy/ModbusExplorer.exe"
+  rsync --partial --checksum --info=progress2 -e ssh "$exe" "$host:.cache/modbusexplorer-deploy/ModbusExplorer.exe"
   [ -z "$seed" ] || rsync -e ssh "$seed" "$host:.cache/modbusexplorer-deploy/targets.seed.yaml"
 fi
 ssh "$host" "STAGE='$stage' MAPS_SRC='$maps_src' MAPS='$maplist' DRY=$dry SEED=$have_seed bash -s" <<<"$remote_script"
