@@ -103,10 +103,10 @@ func TestInverseEncode(t *testing.T) {
 			wantBack:  "3.14159", // float32(3.14159) round-trips through formatScaled's 6-sig-fig display unchanged
 		},
 		{
-			name:       "access: r is refused and points at an address tile",
+			name:       "access: r is refused as read-only in the Map",
 			entry:      modbusmap.Entry{Kind: modbusmap.KindHR, Type: modbusmap.TypeU16, Access: modbusmap.AccessR},
 			text:       "1",
-			wantErrSub: "address tile",
+			wantErrSub: "read-only",
 		},
 		{
 			name:       "bitfield writes are refused",
@@ -124,13 +124,13 @@ func TestInverseEncode(t *testing.T) {
 			name:       "input register kind is refused",
 			entry:      modbusmap.Entry{Kind: modbusmap.KindIR, Type: modbusmap.TypeU16},
 			text:       "1",
-			wantErrSub: "address tile",
+			wantErrSub: "cannot be written",
 		},
 		{
 			name:       "discrete input kind is refused",
 			entry:      modbusmap.Entry{Kind: modbusmap.KindDI},
 			text:       "1",
-			wantErrSub: "address tile",
+			wantErrSub: "cannot be written",
 		},
 		{
 			name:       "unresolved scale factor is refused",

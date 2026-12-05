@@ -1,0 +1,37 @@
+schema: 1
+device: Demo BMS (synthetic test map for ModbusExplorer; not a real device)
+
+# Synthetic. The test server (testServer, -demo) seeds the raw values given in
+# each description, so a read through this Map shows the value in brackets.
+
+metadata:
+  source: "hand-written for tests"
+  address_rule: "0-based protocol addresses"
+
+defaults:
+  word_order: high_first
+  byte_swap: false
+
+enums:
+  run_state: {0: Idle, 1: Running, 2: Fault}
+
+bitfields:
+  alarms:
+    0: Cell over-voltage
+    1: Cell under-voltage
+    5: Over-temperature
+    15: Comms lost
+
+registers:
+  - {name: pack_voltage, address: 0, kind: hr, type: U16, multiplier: 0.1, unit: V, description: "Pack voltage. raw 7520 (752.0 V)"}
+  - {name: pack_current, address: 1, kind: hr, type: U16, offset: -10000, unit: A, description: "Pack current, raw-10000. raw 10125 (125 A)"}
+  - {name: soc, address: 2, kind: hr, type: U16, multiplier: 0.1, unit: "%", description: "State of charge. raw 655 (65.5 %)"}
+  - {name: cell_temp_max, address: 3, kind: hr, type: I16, multiplier: 0.1, unit: degC, description: "Hottest cell. raw 0xFF9C (-10.0 degC)"}
+  - {name: run_state, address: 4, kind: hr, type: U16, enum: run_state, description: "Run state. raw 1 (Running)"}
+  - {name: alarm_word, address: 5, kind: hr, type: U16, bitfield: alarms, description: "Alarm bits. raw 0x0021 (Cell over-voltage, Over-temperature)"}
+  - {name: energy_total, address: 10, kind: hr, type: U32, multiplier: 0.1, unit: kWh, description: "Lifetime energy. raw 123456 (12345.6 kWh)"}
+  - {name: grid_frequency, address: 12, kind: hr, type: F32, unit: Hz, description: "Grid frequency. 50.02 Hz"}
+  - {name: power_setpoint, address: 20, kind: hr, type: I16, unit: kW, access: rw, description: "Active power setpoint. raw 0"}
+  - {name: heartbeat, address: 21, kind: hr, type: U16, access: rw, description: "EMS heartbeat. raw 0"}
+  - {name: ambient_temp, address: 0, kind: ir, type: I16, multiplier: 0.1, unit: degC, description: "Ambient. raw 215 (21.5 degC)"}
+  - {name: contactor_closed, address: 0, kind: co, description: "Main contactor. 1 (closed)"}

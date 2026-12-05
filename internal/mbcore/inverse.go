@@ -97,13 +97,13 @@ func InverseEncode(e modbusmap.Entry, text string, sf *float64) (words []uint16,
 func refusalReason(e modbusmap.Entry) error {
 	switch {
 	case e.Access == modbusmap.AccessR:
-		return fmt.Errorf("%s is read-only; write from an address tile if you really mean it", entryLabel(e))
+		return fmt.Errorf("the Map marks %s read-only", entryLabel(e))
 	case e.Bitfield != nil:
 		return errors.New("bitfield writes are not supported yet")
 	case e.Type == modbusmap.TypeSTRING:
 		return errors.New("STRING writes are not supported yet")
 	case e.Kind == modbusmap.KindIR || e.Kind == modbusmap.KindDI:
-		return fmt.Errorf("%s entries are read-only; write from an address tile if you really mean it", e.Kind)
+		return fmt.Errorf("%s entries cannot be written", e.Kind)
 	default:
 		return nil
 	}
