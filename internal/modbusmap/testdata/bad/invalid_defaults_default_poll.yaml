@@ -1,0 +1,4 @@
+schema: 1
+defaults: {default_poll: 3s}
+registers:
+  - {name: foo, address: 0, kind: hr, type: U16}

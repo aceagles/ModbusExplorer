@@ -1,29 +1,23 @@
+// Command testServer serves the synthetic demo-bms registers over Modbus TCP
+// for hand-testing ModbusExplorer. Open testdata/maps/demo-bms.yaml in the
+// app and connect to 127.0.0.1 on the chosen port, unit 1.
 package main
 
 import (
+	"flag"
+	"fmt"
 	"log"
 
-	"github.com/tbrandon/mbserver"
+	"ModbusExplorer/internal/demoserver"
 )
 
 func main() {
-	// Create a new Modbus server
-	server := mbserver.NewServer()
-
-	// set the first 20 registers with their square values
-	for i := 0; i < 20; i++ {
-		server.HoldingRegisters[i] = uint16(i * i)
+	port := flag.Int("port", 5020, "TCP port to listen on")
+	flag.Parse()
+	addr := fmt.Sprintf("0.0.0.0:%d", *port)
+	if _, err := demoserver.Start(addr); err != nil {
+		log.Fatalf("start server: %v", err)
 	}
-	server.HoldingRegisters[6] = 64340
-
-	// Start the server
-	go func() {
-		err := server.ListenTCP("0.0.0.0:502")
-		if err != nil {
-			log.Fatalf("Failed to start server: %v", err)
-		}
-	}()
-
-	// Keep the server running
+	log.Printf("demo-bms test server on %s", addr)
 	select {}
 }

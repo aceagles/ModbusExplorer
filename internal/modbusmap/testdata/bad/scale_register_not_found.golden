@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/scale_register_not_found.yaml:3: error: scale_register "missing" not found

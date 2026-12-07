@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/length_elsewhere.yaml:3: error: length is only valid for STRING entries

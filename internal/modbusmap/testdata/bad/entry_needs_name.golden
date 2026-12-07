@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/entry_needs_name.yaml:3: error: register entry needs a name

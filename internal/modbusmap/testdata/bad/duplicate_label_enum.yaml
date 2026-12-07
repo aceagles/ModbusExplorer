@@ -1,0 +1,5 @@
+schema: 1
+enums:
+  st: {0: Idle, 1: Idle}
+registers:
+  - {name: foo, address: 0, kind: hr, type: U16, enum: st}

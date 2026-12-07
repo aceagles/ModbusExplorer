@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/invalid_schema.yaml:1: error: invalid schema "2" (want schema: 1)

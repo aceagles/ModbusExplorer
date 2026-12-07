@@ -1,70 +1,57 @@
-import { Button, NumberInput, TextInput } from "@mantine/core";
-import { SetUnitId, Connect, Disconnect } from "../../wailsjs/go/main/App";
-import { useState } from "react";
-import { notifications } from "@mantine/notifications";
+import { Button, NumberInput, Stack, TextInput } from "@mantine/core";
+import { useConnectForm } from "./useConnectForm";
 
-export default function ConnectForm(props: { connected: boolean }) {
-  const [IP, setIP] = useState<string>("");
-  const [port, setPort] = useState<string | number>(502);
-  const [unitID, setUnitID] = useState<string | number>(1);
-  function ConnectModbus() {
-    console.log("Connecting to", IP, port, unitID);
-    let portNum = port as number;
-    let numId = unitID as number;
-    Connect(IP, portNum, numId)
-      .then(() =>
-        notifications.show({
-          title: "Connected",
-          message: "",
-        })
-      )
-      .catch((err) =>
-        notifications.show({
-          title: "Failed to Connect",
-          message: err,
-          autoClose: 20000,
-        })
-      );
-  }
+/** Connect to a device by address. Connecting remembers it as a Saved device. */
+export default function ConnectForm() {
+  const {
+    connected,
+    host,
+    setHost,
+    port,
+    setPort,
+    unit,
+    setUnit,
+    busy,
+    handleConnect,
+    handleDisconnect,
+    handleUnitCommit,
+  } = useConnectForm();
+
   return (
-    <>
+    <Stack gap="xs">
       <TextInput
-        label="IP Address"
+        label="IP address"
         placeholder="192.168.1.100"
-        onChange={(event) => setIP(event.currentTarget.value)}
-        disabled={props.connected}
+        value={host}
+        onChange={(e) => setHost(e.currentTarget.value)}
+        onKeyDown={(e) => (e.key === "Enter" ? handleConnect() : null)}
+        disabled={connected}
       />
       <NumberInput
         label="Port"
         value={port}
         onChange={setPort}
-        disabled={props.connected}
+        min={1}
+        max={65535}
+        disabled={connected}
       />
       <NumberInput
         label="Unit ID"
-        value={unitID}
-        onChange={(v) => {
-          setUnitID(v);
-          SetUnitId(v as number)
-            .then(() =>
-              notifications.show({
-                title: "Set Unit ID",
-                message: "",
-              })
-            )
-            .catch((err) =>
-              notifications.show({
-                title: "Failed to Set ID",
-                message: err,
-              })
-            );
-        }}
+        value={unit}
+        onChange={setUnit}
+        onBlur={handleUnitCommit}
+        min={0}
+        max={255}
       />
-      {!props.connected ? (
-        <Button onClick={ConnectModbus}>Connect</Button>
+      {connected ? (
+        <Button variant="default" onClick={handleDisconnect}>
+          Disconnect
+        </Button>
       ) : (
-        <Button onClick={Disconnect}>Disconnect</Button>
+        <Button onClick={handleConnect} loading={busy}>
+          Connect
+        </Button>
       )}
-    </>
+    </Stack>
   );
 }

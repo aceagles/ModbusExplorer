@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/bit_index_beyond_width.yaml:3: error: bit index 20 beyond width of type U16

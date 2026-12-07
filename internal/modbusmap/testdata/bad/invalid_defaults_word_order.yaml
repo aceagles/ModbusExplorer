@@ -1,0 +1,4 @@
+schema: 1
+defaults: {word_order: sideways}
+registers:
+  - {name: foo, address: 0, kind: hr, type: U16}

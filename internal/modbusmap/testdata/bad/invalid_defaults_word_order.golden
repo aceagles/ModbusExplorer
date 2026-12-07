@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/invalid_defaults_word_order.yaml:2: error: invalid defaults value: word_order "sideways"

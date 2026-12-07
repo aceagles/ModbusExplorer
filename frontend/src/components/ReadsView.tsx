@@ -1,56 +1,80 @@
-import { useState } from "react"
-import { Box, Button, Text, Stack, Group, Divider, ActionIcon } from "@mantine/core"
-import { ReadTable } from "./ReadTable"
-import { IconCirclePlus, IconCross, IconX } from "@tabler/icons-react"
-import { WriteTable } from "./WriteTable"
+import { useState } from "react";
+import {
+  ActionIcon,
+  Button,
+  Divider,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
+import { IconCirclePlus, IconX } from "@tabler/icons-react";
+import { ReadTable } from "./ReadTable";
+import { WriteTable } from "./WriteTable";
 
-enum tableType {
-  read = "Read",
-  write = "Write"
+enum GroupType {
+  read = "Address group",
+  write = "Raw write",
 }
 
-interface table {
-  type: tableType,
-  id: number
+interface GroupItem {
+  type: GroupType;
+  id: number;
 }
 
+/** Address groups (exact address-range reads) and raw writes, as before Maps. */
 export default function ReadsView() {
-  const [idCount, setIdCount] = useState<number>(1)
-  const [tables, setTables] = useState<table[]>([{ type: tableType.read, id: 1 }])
+  const [nextId, setNextId] = useState(2);
+  const [groups, setGroups] = useState<GroupItem[]>([
+    { type: GroupType.read, id: 1 },
+  ]);
 
-  const tableComponents = tables.map((v, i) => (
-    <>
-
-      <Group justify="space-between">
-        <Group >
-          <Text fw={700}>{v.type}</Text>
-          <ActionIcon color="gray" variant="subtle" size="s" radius="xl" aria-label="Settings" onClick={() => setTables(table => { table.splice(i, 1); return [...table] })}>
-            <IconX style={{ width: '70%', height: '70%' }} stroke={1.5} />
-          </ActionIcon>
-        </Group>
-        {v.type == tableType.read ?
-          <ReadTable key={v.id + " " + v.type} />
-          :
-          <WriteTable key={v.id + " " + v.type} />
-        }
-        <div></div>
-      </Group>
-      <Divider />
-    </>
-  ))
-
-  function addTable(type: tableType) {
-    setTables(t => [...t, { type, id: idCount }])
-    setIdCount(i => i + 1)
-  }
+  const addGroup = (type: GroupType) => {
+    setGroups((g) => [...g, { type, id: nextId }]);
+    setNextId((i) => i + 1);
+  };
 
   return (
-    <>
-      <Stack>{tableComponents}</Stack>
-      <Group justify="center" mt="sm">
-        <Button onClick={() => addTable(tableType.read)} variant="subtle" color="gray" size="xs" radius="xs"><IconCirclePlus /> Read</Button>
-        <Button onClick={() => addTable(tableType.write)} variant="subtle" color="gray" size="xs" radius="xs"><IconCirclePlus /> Write</Button>
+    <Stack>
+      <Title order={4}>Address groups</Title>
+      {groups.map((g) => (
+        <Stack key={g.id} gap="xs">
+          <Group>
+            <Text fw={700}>{g.type}</Text>
+            <ActionIcon
+              color="gray"
+              variant="subtle"
+              radius="xl"
+              aria-label={`Remove ${g.type}`}
+              onClick={() =>
+                setGroups((all) => all.filter((x) => x.id !== g.id))
+              }
+            >
+              <IconX size={14} />
+            </ActionIcon>
+          </Group>
+          {g.type === GroupType.read ? <ReadTable /> : <WriteTable />}
+          <Divider />
+        </Stack>
+      ))}
+      <Group justify="center">
+        <Button
+          onClick={() => addGroup(GroupType.read)}
+          variant="subtle"
+          color="gray"
+          size="xs"
+        >
+          <IconCirclePlus /> Address group
+        </Button>
+        <Button
+          onClick={() => addGroup(GroupType.write)}
+          variant="subtle"
+          color="gray"
+          size="xs"
+        >
+          <IconCirclePlus /> Raw write
+        </Button>
       </Group>
-    </>
-  )
+    </Stack>
+  );
 }

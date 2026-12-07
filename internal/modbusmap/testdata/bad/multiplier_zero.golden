@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/multiplier_zero.yaml:3: error: multiplier cannot be 0

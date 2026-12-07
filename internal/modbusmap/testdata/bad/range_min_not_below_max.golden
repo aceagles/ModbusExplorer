@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/range_min_not_below_max.yaml:3: error: range min 5 must be less than max 1

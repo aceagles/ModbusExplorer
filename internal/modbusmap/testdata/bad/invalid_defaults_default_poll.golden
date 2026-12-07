@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/invalid_defaults_default_poll.yaml:2: error: invalid defaults value: default_poll "3s"

@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/type_not_valid_for_kind.yaml:3: error: type is not valid for kind "co"

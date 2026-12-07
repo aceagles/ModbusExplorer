@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/invalid_defaults_max_gap.yaml:2: error: invalid defaults value: max_gap "200"

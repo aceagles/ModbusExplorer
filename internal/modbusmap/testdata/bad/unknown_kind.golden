@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/unknown_kind.yaml:3: error: unknown kind "xx"

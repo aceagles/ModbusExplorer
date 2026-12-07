@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/unknown_enum_reference.yaml:3: error: unknown enum "missing"

@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/range_not_two_numbers.yaml:3: error: range must be a list of two numbers [min, max]

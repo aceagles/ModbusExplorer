@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/string_length_too_long.yaml:3: error: STRING entry length 126 exceeds max read of 125 registers

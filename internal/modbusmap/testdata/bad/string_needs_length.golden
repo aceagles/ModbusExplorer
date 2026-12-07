@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/string_needs_length.yaml:3: error: STRING entry needs length

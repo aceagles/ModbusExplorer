@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/multiplier_scale_register_exclusive.yaml:4: error: multiplier and scale_register are mutually exclusive

@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/unknown_access.yaml:3: error: unknown access "rx"

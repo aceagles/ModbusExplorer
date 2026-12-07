@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/invalid_defaults_byte_swap.yaml:2: error: invalid defaults value: byte_swap "notabool"

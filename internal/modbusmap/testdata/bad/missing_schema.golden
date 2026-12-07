@@ -1,0 +1,1 @@
+internal/modbusmap/testdata/bad/missing_schema.yaml:1: error: missing schema (want schema: 1)
