@@ -11,7 +11,7 @@ import { IconArrowUp } from "@tabler/icons-react";
 import { AddressInput } from "./AddressInput";
 import { TypeSelector } from "./TypeSelector";
 import { useAppStore } from "../store/appStore";
-import { hexAddress } from "../format";
+import { bothBases } from "../format";
 import { useWriteTable } from "./useWriteTable";
 import { WriteConfirmModal } from "./WriteConfirmModal";
 
@@ -96,9 +96,7 @@ export function WriteTable() {
           {
             label: "Target",
             value:
-              address === ""
-                ? regType
-                : `${regType} ${address} (${hexAddress(address)})`,
+              address === "" ? regType : `${regType} ${bothBases(address)}`,
           },
           {
             label: "Map Entries",
