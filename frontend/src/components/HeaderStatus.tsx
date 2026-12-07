@@ -20,8 +20,9 @@ export function HeaderStatus() {
   }
   return (
     <Group gap="xs" wrap="nowrap">
-      <Text size="sm" truncate maw={260}>
-        {device || `${host}:${port}`} · unit {unit}
+      <Text size="sm" truncate maw={360}>
+        {device ? `${device} · ` : ""}
+        {host}:{port} · unit {unit}
         {map ? ` · ${map.Device}` : ""}
       </Text>
       {writesEnabled ? (
