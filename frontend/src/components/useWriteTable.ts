@@ -3,7 +3,7 @@ import { notifications } from "@mantine/notifications";
 import { CheckRawWrite, Write } from "../../wailsjs/go/main/App";
 import { main } from "../../wailsjs/go/models";
 import { dataTypes } from "./ReadTable";
-import { errorText } from "../format";
+import { bothBases, errorText } from "../format";
 
 /** Encodes a typed value as the raw words an Address-group write sends. */
 function encode(regType: string, dataType: dataTypes, value: number): number[] {
@@ -30,7 +30,7 @@ function encode(regType: string, dataType: dataTypes, value: number): number[] {
  */
 export function useWriteTable() {
   const [dataType, setDataType] = useState<dataTypes>(dataTypes.U16);
-  const [address, setAddress] = useState<number | string>("");
+  const [address, setAddress] = useState<number | "">("");
   const [value, setValue] = useState<number | string>(0);
   const [regType, setRegType] = useState<string>("Holding Register");
   const [pending, setPending] = useState<{
@@ -68,7 +68,7 @@ export function useWriteTable() {
       await Write(regType, Number(address), pending.words);
       notifications.show({
         title: "Written",
-        message: `${regType} ${address}`,
+        message: address === "" ? regType : `${regType} ${bothBases(address)}`,
       });
       setPending(null);
     } catch (err) {

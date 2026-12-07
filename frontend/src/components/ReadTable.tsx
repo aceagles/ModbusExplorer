@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { Read } from "../../wailsjs/go/main/App";
 import { main } from "../../wailsjs/go/models";
 import { notifications } from "@mantine/notifications";
+import { AddressInput } from "./AddressInput";
 import { ResultDisplay } from "./ResultDisplay";
 type modbusData = main.modbusData;
 
@@ -33,7 +34,7 @@ export function ReadTable() {
   const [error, setError] = useState<string>("");
 
   // Form data TODO: replace with mantine form handler
-  const [address, setAddress] = useState<string | number>("");
+  const [address, setAddress] = useState<number | "">("");
   const [quantity, setQuantity] = useState<string | number>("");
   const [type, setReadType] = useState<string>("Holding Register");
 
@@ -238,12 +239,9 @@ export function ReadTable() {
   return (
     <Stack>
       <Group justify="">
-        <NumberInput
+        <AddressInput
           label="Start Register:"
-          min={0}
-          placeholder="Start Register"
-          size="xs"
-          radius="xs"
+          placeholder="33 or 0x21"
           onChange={setAddress}
         />
         <NumberInput

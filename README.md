@@ -32,7 +32,8 @@ A **Map** is a register map in modbustui's YAML format (`schema: 1`). With a Map
 registers show by name with engineering values and units, and the search box finds an
 Entry by name, description, bit name or address (`33` or `0x0021`). **Add** puts it in a
 **View**, which polls it. Address groups still read exact address ranges, with or without
-a Map.
+a Map. The Start Register and raw-write Register fields take decimal or `0x` hex and show the
+same address in the other base underneath (`33` shows `= 0x0021`).
 
 Every device you connect to is remembered on the start screen as a **Saved device**,
 with its Map. Click it to reconnect with the Map loaded and your Views restored.
