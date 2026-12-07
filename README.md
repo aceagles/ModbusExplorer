@@ -50,9 +50,21 @@ Your settings live in `%AppData%\ModbusExplorer\` on Windows and
 - `targets.yaml` holds the Saved devices, in modbustui's Targets format.
 - `device-state.json` holds each device's Views.
 
+Set `MODBUSEXPLORER_CONFIG_DIR` to use another folder, for a portable copy or for tests.
+
+To open the app already connected to a Saved device, for a desktop shortcut on site:
+
+```
+ModbusExplorer.exe --connect "CATL MBMU (01_01_01_20)"
+```
+
+It connects the same way as clicking the device on the start screen: Map loaded, Views
+restored, Read-only.
+
 ## Development
 
 ```bash
+cd frontend && npm ci && npm run build && cd ..   # go test needs frontend/dist (embedded)
 go test ./...                          # backend and map core
 go run ./testServer -port 5020         # demo device for testdata/maps/demo-bms.yaml
 go run ./cmd/mapcheck MAP.yaml         # validate a Map offline

@@ -6,7 +6,8 @@ Date: 2026-12-05
 
 ## Status
 
-Accepted
+Accepted, not yet implemented. For now the core is copied into `internal/`; see
+[ADR 4](0004-interim-copy-of-map-core.md).
 
 ## Context
 
