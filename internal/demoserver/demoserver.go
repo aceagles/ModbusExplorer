@@ -23,6 +23,7 @@ func Seed(s *mbserver.Server) {
 	hr[12], hr[13] = uint16(f>>16), uint16(f) // grid_frequency 50.02 Hz
 	s.InputRegisters[0] = 215                 // ambient_temp 21.5 degC
 	s.Coils[0] = 1                            // contactor_closed
+	s.Coils[1] = 0                            // fan_enable (writable)
 }
 
 // Start listens on addr (host:port) with a seeded server.

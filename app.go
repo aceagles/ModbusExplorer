@@ -118,12 +118,23 @@ func (a *App) SetUnitId(id int) error {
 		return fmt.Errorf("unit ID %d is out of range 0-255", id)
 	}
 	a.mu.Lock()
-	defer a.mu.Unlock()
+	changed := a.client != nil && id != a.unitID
 	a.unitID = id
-	if a.client == nil {
-		return nil
+	if changed {
+		// Another unit is another device: it is no longer the Saved device
+		// this connection was opened for, and the Write unlock does not carry
+		// over to it.
+		a.device = ""
 	}
-	return a.client.SetUnitId(uint8(id))
+	var err error
+	if a.client != nil {
+		err = a.client.SetUnitId(uint8(id))
+	}
+	a.mu.Unlock()
+	if changed {
+		a.setWritesEnabled(false)
+	}
+	return err
 }
 
 // Disconnect closes the connection and returns to Read-only.

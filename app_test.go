@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"ModbusExplorer/internal/demoserver"
@@ -152,6 +153,15 @@ func TestNothingWritesUntilUnlocked(t *testing.T) {
 	if s.HoldingRegisters[2] != 655 {
 		t.Fatal("refused raw write changed soc")
 	}
+	if _, err := a.WriteEntry("contactor_closed", "0"); err == nil || !strings.Contains(err.Error(), "read-only") {
+		t.Fatalf("WriteEntry(contactor_closed) err = %v, want read-only refusal", err)
+	}
+	if s.Coils[0] != 1 {
+		t.Fatal("refused coil write changed contactor_closed")
+	}
+	if _, err := a.WriteEntry("fan_enable", "1"); err != nil || s.Coils[1] != 1 {
+		t.Fatalf("WriteEntry(fan_enable): err %v, coil %d", err, s.Coils[1])
+	}
 	check, err := a.CheckRawWrite("Holding Register", 30, 1)
 	if err != nil || check.Refused || len(check.Unmapped) != 1 {
 		t.Fatalf("CheckRawWrite(30) = %+v, %v", check, err)
@@ -197,6 +207,9 @@ func TestSavedDeviceReconnectsWithMapAfterRestart(t *testing.T) {
 	if res.Warning != "" || res.Map == nil || len(res.Device.Views) != 1 {
 		t.Fatalf("ConnectDevice = %+v", res)
 	}
+	if got := b.GetWriteState().Device; got != name {
+		t.Fatalf("WriteState.Device = %q, want %q", got, name)
+	}
 	if v := values(t, b, "soc")["soc"]; !strings.Contains(v.Value, "65.5") {
 		t.Fatalf("soc after reconnect = %+v", v)
 	}
@@ -216,5 +229,70 @@ func TestSavedDeviceReconnectsWithMapAfterRestart(t *testing.T) {
 	defer c.Disconnect()
 	if res.Warning == "" || res.Map != nil || !c.GetWriteState().Connected {
 		t.Fatalf("moved Map: %+v", res)
+	}
+}
+
+func TestMergedReadRejectedFallsBackToSingleReads(t *testing.T) {
+	s, port := startDemo(t)
+	// Like some BMSs: any holding-register read of more than one word gets
+	// exception 2 (illegal data address).
+	var multiReads atomic.Int32
+	s.RegisterFunctionHandler(3, func(s *mbserver.Server, f mbserver.Framer) ([]byte, *mbserver.Exception) {
+		if qty := mbserver.BytesToUint16(f.GetData()[2:4])[0]; qty > 1 {
+			multiReads.Add(1)
+			return []byte{}, &mbserver.IllegalDataAddress
+		}
+		return mbserver.ReadHoldingRegisters(s, f)
+	})
+	a := newTestApp(t, t.TempDir())
+	if _, err := a.LoadMap(demoMap); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Connect("127.0.0.1", port, 1); err != nil {
+		t.Fatal(err)
+	}
+	defer a.Disconnect()
+
+	for poll := 1; poll <= 2; poll++ {
+		got := values(t, a, "pack_voltage", "pack_current")
+		if v := got["pack_voltage"]; v.Error != "" || !strings.Contains(v.Value, "752") {
+			t.Fatalf("poll %d pack_voltage = %+v", poll, v)
+		}
+		if v := got["pack_current"]; v.Error != "" || !strings.Contains(v.Value, "125") {
+			t.Fatalf("poll %d pack_current = %+v", poll, v)
+		}
+	}
+	if n := multiReads.Load(); n != 1 {
+		t.Fatalf("server saw %d merged reads, want 1 (the second poll should read singly)", n)
+	}
+}
+
+func TestUnitChangeDropsWriteUnlockAndSavedDevice(t *testing.T) {
+	_, port := startDemo(t)
+	a := newTestApp(t, t.TempDir())
+	if err := a.Connect("127.0.0.1", port, 1); err != nil {
+		t.Fatal(err)
+	}
+	defer a.Disconnect()
+	if a.GetWriteState().Device == "" {
+		t.Fatal("Connect did not record a Saved device")
+	}
+	if err := a.SetWritesEnabled(true); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := a.SetUnitId(1); err != nil { // same unit: nothing changes
+		t.Fatal(err)
+	}
+	if !a.WritesEnabled() || a.GetWriteState().Device == "" {
+		t.Fatal("re-setting the same unit dropped the unlock or the Saved device")
+	}
+
+	if err := a.SetUnitId(7); err != nil {
+		t.Fatal(err)
+	}
+	ws := a.GetWriteState()
+	if ws.WritesEnabled || ws.Device != "" || ws.Unit != 7 || !ws.Connected {
+		t.Fatalf("after unit change WriteState = %+v, want unit 7, still connected, Read-only, no Saved device", ws)
 	}
 }

@@ -1,7 +1,7 @@
 schema: 1
 device: Demo BMS (synthetic test map for ModbusExplorer; not a real device)
 
-# Synthetic. The test server (testServer, -demo) seeds the raw values given in
+# Synthetic. The test server (go run ./testServer) seeds the raw values given in
 # each description, so a read through this Map shows the value in brackets.
 
 metadata:
@@ -35,3 +35,4 @@ registers:
   - {name: heartbeat, address: 21, kind: hr, type: U16, access: rw, description: "EMS heartbeat. raw 0"}
   - {name: ambient_temp, address: 0, kind: ir, type: I16, multiplier: 0.1, unit: degC, description: "Ambient. raw 215 (21.5 degC)"}
   - {name: contactor_closed, address: 0, kind: co, description: "Main contactor. 1 (closed)"}
+  - {name: fan_enable, address: 1, kind: co, access: rw, description: "Cooling fan enable. 0 (off)"}
