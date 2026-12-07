@@ -8,8 +8,10 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { IconArrowUp } from "@tabler/icons-react";
+import { AddressInput } from "./AddressInput";
 import { TypeSelector } from "./TypeSelector";
 import { useAppStore } from "../store/appStore";
+import { hexAddress } from "../format";
 import { useWriteTable } from "./useWriteTable";
 import { WriteConfirmModal } from "./WriteConfirmModal";
 
@@ -42,14 +44,7 @@ export function WriteTable() {
 
   return (
     <Group>
-      <NumberInput
-        placeholder="Register"
-        size="xs"
-        min={0}
-        max={65535}
-        value={address}
-        onChange={setAddress}
-      />
+      <AddressInput placeholder="Register (33 or 0x21)" onChange={setAddress} />
       {regType === "Holding Register" ? (
         <NumberInput
           value={value}
@@ -98,7 +93,13 @@ export function WriteTable() {
         opened={pending !== null}
         rows={[
           { label: "Device", value: `${host}:${port} unit ${unit}` },
-          { label: "Target", value: `${regType} ${address}` },
+          {
+            label: "Target",
+            value:
+              address === ""
+                ? regType
+                : `${regType} ${address} (${hexAddress(address)})`,
+          },
           {
             label: "Map Entries",
             value: pending?.check.Entries?.join(", ") || "none",

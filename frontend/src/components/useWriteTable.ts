@@ -30,7 +30,7 @@ function encode(regType: string, dataType: dataTypes, value: number): number[] {
  */
 export function useWriteTable() {
   const [dataType, setDataType] = useState<dataTypes>(dataTypes.U16);
-  const [address, setAddress] = useState<number | string>("");
+  const [address, setAddress] = useState<number | "">("");
   const [value, setValue] = useState<number | string>(0);
   const [regType, setRegType] = useState<string>("Holding Register");
   const [pending, setPending] = useState<{
